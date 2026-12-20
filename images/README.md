@@ -22,11 +22,6 @@ Place your images in this folder with the following names:
 
 ## After Adding Images
 
-After you add images here, you'll need to uncomment the `<img>` tags in `index.html` 
-and remove the placeholder `<div>` elements.
-
-Look for sections like:
-```html
-<!-- Uncomment when you have a hero image: -->
-<!-- <img src="images/hero.jpg" alt="Featured artwork by Eden Sophia"> -->
-```
+Gallery tiles (`work-1.jpg` to `work-4.jpg`) show up automatically once the file
+is in this folder with the exact name above. If a file is missing, its tile is
+hidden instead of showing a broken image. No HTML edit needed.
