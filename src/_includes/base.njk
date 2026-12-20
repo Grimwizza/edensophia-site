@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if title %}{{ title }} | Eden Sophia Studio{% else %}Eden Sophia Studio | Young Artist from Minnesota{% endif %}</title>
+    <meta name="description" content="{{ description or site.description }}">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ title or 'Eden Sophia Studio' }}">
+    <meta property="og:description" content="{{ description or site.description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://edensophia.studio{{ page.url }}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-text">Eden Sophia</span>
+                <span class="logo-dot">Studio</span>
+            </a>
+            <div class="nav-links">
+                <a href="/gallery/">Work</a>
+                <a href="/blog/">Blog</a>
+                <a href="/#about">About</a>
+                <a href="/#contact">Contact</a>
+                <a href="https://instagram.com/{{ site.instagram }}" target="_blank" rel="noopener" class="nav-instagram" aria-label="Instagram">
+                    {% include "ig-icon.njk" %}
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    {{ content | safe }}
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <span class="logo-text">Eden Sophia</span>
+                    <span class="logo-dot">Studio</span>
+                </div>
+                <p class="footer-tagline">Creating art, one stroke at a time ✨</p>
+                <div class="footer-social">
+                    <a href="https://instagram.com/{{ site.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">
+                        {% set size = 24 %}{% include "ig-icon.njk" %}
+                    </a>
+                </div>
+                <p class="footer-copyright">© {{ "now" | year }} Eden Sophia Studio. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/script.js"></script>
+</body>
+
+</html>

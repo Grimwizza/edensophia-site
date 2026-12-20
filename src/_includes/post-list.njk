@@ -1,0 +1,13 @@
+<div class="post-list">
+    {% for post in posts %}
+    <a href="{{ post.url }}" class="post-card">
+        {% if post.data.cover %}
+        <img src="{{ post.data.cover }}" alt="" sizes="(max-width: 768px) 100vw, 360px">
+        {% endif %}
+        <div class="post-card-body">
+            <time datetime="{{ post.date | isoDate }}">{{ post.date | niceDate }}</time>
+            <h3>{{ post.data.title }}</h3>
+        </div>
+    </a>
+    {% endfor %}
+</div>

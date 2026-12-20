@@ -1,0 +1,133 @@
+---
+layout: base.njk
+---
+<section class="hero">
+    <div class="hero-bg">
+        <div class="gradient-blob blob-1"></div>
+        <div class="gradient-blob blob-2"></div>
+        <div class="gradient-blob blob-3"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1>
+                <span class="text-gradient">Creating art</span>
+                <br>one stroke at a time
+            </h1>
+            <p class="hero-bio">{{ site.heroBio }}</p>
+            <div class="hero-cta">
+                <a href="https://instagram.com/{{ site.instagram }}" target="_blank" rel="noopener" class="btn btn-primary">
+                    {% include "ig-icon.njk" %}
+                    Follow on Instagram
+                </a>
+                <a href="#work" class="btn btn-secondary">View My Work</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="{{ site.heroImage }}" alt="Featured artwork by Eden Sophia" sizes="(max-width: 1024px) 500px, 600px" loading="eager">
+        </div>
+    </div>
+    <div class="scroll-indicator">
+        <span>Scroll to explore</span>
+        <div class="scroll-arrow"></div>
+    </div>
+</section>
+
+<section id="work" class="work-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured <span class="text-gradient">Work</span></h2>
+            <p>A glimpse into my creative world</p>
+        </div>
+
+        <div class="work-grid">
+            {% for piece in collections.featured | head(6) %}
+                {% include "work-card.njk" %}
+            {% endfor %}
+        </div>
+
+        <div class="work-cta">
+            <a href="/gallery/" class="btn btn-outline">See the full gallery →</a>
+        </div>
+    </div>
+</section>
+
+{% set latest = collections.posts | head(3) %}
+{% if latest.length %}
+<section id="blog" class="work-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Latest <span class="text-gradient">News</span></h2>
+            <p>What I've been up to</p>
+        </div>
+        {% set posts = latest %}{% include "post-list.njk" %}
+        <div class="work-cta">
+            <a href="/blog/" class="btn btn-outline">All posts →</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section id="about" class="about-section">
+    <div class="about-bg">
+        <div class="gradient-blob blob-4"></div>
+    </div>
+    <div class="container">
+        <div class="about-content">
+            <div class="about-image">
+                <div class="about-image-frame">
+                    <img src="{{ site.aboutPhoto }}" alt="Eden Sophia" sizes="350px">
+                </div>
+            </div>
+            <div class="about-text">
+                <h2>About <span class="text-gradient">Me</span></h2>
+                {% for para in site.about | paragraphs %}
+                <p>{{ para }}</p>
+                {% endfor %}
+                <div class="about-stats">
+                    <div class="stat">
+                        <span class="stat-number">{{ site.age }}</span>
+                        <span class="stat-label">Years Old</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">∞</span>
+                        <span class="stat-label">Ideas</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">💜</span>
+                        <span class="stat-label">Passion</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="contact-section">
+    <div class="container">
+        <div class="contact-content">
+            <h2>Let's <span class="text-gradient">Connect</span></h2>
+            <p>Have a question, want to collaborate, or just want to say hi?</p>
+
+            <div class="contact-options">
+                <a href="https://instagram.com/{{ site.instagram }}" target="_blank" rel="noopener" class="contact-card">
+                    <div class="contact-icon instagram">
+                        {% set size = 32 %}{% include "ig-icon.njk" %}
+                    </div>
+                    <span class="contact-label">Instagram</span>
+                    <span class="contact-handle">@{{ site.instagram }}</span>
+                </a>
+
+                <a href="mailto:{{ site.email }}" class="contact-card">
+                    <div class="contact-icon email">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                            <polyline points="22,6 12,13 2,6" />
+                        </svg>
+                    </div>
+                    <span class="contact-label">Email</span>
+                    <span class="contact-handle">{{ site.email }}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
