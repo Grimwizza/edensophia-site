@@ -22,6 +22,28 @@ Note: the repo is public, so drafts are visible on GitHub even though they are n
 2. Sign in at https://app.pagescms.org with GitHub, install the Pages CMS app on this repo.
 3. In the project, invite Eden by email (no GitHub account needed).
 
+## Instagram auto-import
+
+`.github/workflows/ig-sync.yml` checks Eden's Instagram every 6 hours and copies new posts into the Gallery
+(`src/gallery/`, images in `src/images/ig/`). Imported pieces start with **Show on homepage** off; Eden
+turns it on in Pages CMS for the ones she wants featured. Deleting an imported piece in the CMS is permanent:
+`data/ig-sync.json` remembers every post already seen. The first run imports only her 12 latest posts.
+
+Setup (needs Eden's account to be a Creator or Business account, and public):
+
+1. At https://developers.facebook.com, **Create App** > use case **Other** > type **Business**.
+2. In the app, **Instagram** > **Set up**, then **Instagram > API setup with Instagram business login**.
+   Add Eden's account (she logs in to Instagram) and click **Generate token** next to it. Copy the token
+   (valid 60 days; the workflow renews it every Sunday). No App Review is needed for your own account.
+3. GitHub > Settings > Developer settings > Fine-grained tokens: new token, this repo only,
+   **Secrets: Read and write**. No expiry, or put a reminder on the date you pick.
+4. Repo Settings > Secrets and variables > Actions: add `IG_TOKEN` (step 2) and `SECRETS_PAT` (step 3).
+5. Actions > Instagram sync > **Run workflow** to test.
+
+If a run fails, GitHub emails you. A failed **Refresh Instagram token** step means the token must be
+regenerated (step 2) before it expires, about 60 days after the last successful refresh
+(`lastRefresh` in `data/ig-sync.json`).
+
 ## Local development
 
 ```bash
@@ -36,4 +58,5 @@ npm run build  # outputs to _site/
 - `src/_includes/`: layouts and partials
 - `src/_data/site.json`: site info edited in the CMS
 - `src/gallery/`, `src/posts/`: content edited in the CMS
-- `src/images/`: uploads
+- `src/images/`: uploads (`src/images/ig/`: Instagram imports)
+- `scripts/ig-sync.mjs`, `data/ig-sync.json`: Instagram import script and its record of posts seen
