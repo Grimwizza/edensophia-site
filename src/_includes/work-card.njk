@@ -1,0 +1,8 @@
+<div class="work-card">
+    <div class="work-image">
+        <img src="{{ piece.data.image }}" alt="{{ piece.data.title }}{% if piece.data.medium %}, {{ piece.data.medium | lower }}{% endif %} by Eden Sophia" sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 400px">
+    </div>
+    <div class="work-overlay">
+        <span class="work-tag">{{ piece.data.title }}</span>
+    </div>
+</div>

@@ -1,0 +1,104 @@
+# Pages CMS editor for Eden (https://pagescms.org/docs/configuration/)
+# Forms are kept short on purpose: she edits from iPhone and iPad.
+media:
+  input: src/images
+  output: /images
+  # iPhone HEIC photos are not accepted, so they can't break the site build.
+  extensions: [jpg, jpeg, png, webp]
+  maxsize: 25MB
+
+content:
+  - name: gallery
+    label: Gallery
+    type: collection
+    path: src/gallery
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, featured]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: image
+        label: Photo of the piece
+        type: image
+        required: true
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: medium
+        label: Medium
+        type: select
+        options:
+          values: [Painting, Drawing, Digital, Photography, Mixed media, Other]
+      - name: featured
+        label: Show on homepage
+        type: boolean
+        default: true
+      - name: date
+        label: Date
+        type: date
+      - name: draft
+        label: Hide from site (draft)
+        type: boolean
+        default: false
+
+  - name: posts
+    label: Blog & News
+    type: collection
+    path: src/posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: cover
+        label: Cover photo (optional)
+        type: image
+      - name: body
+        label: Post
+        type: rich-text
+      - name: date
+        label: Date
+        type: date
+      - name: draft
+        label: Draft (not on the site yet)
+        type: boolean
+        default: false
+
+  - name: site
+    label: Site info
+    type: file
+    path: src/_data/site.json
+    fields:
+      - name: heroBio
+        label: Homepage intro
+        type: text
+      - name: heroImage
+        label: Homepage main picture
+        type: image
+      - name: about
+        label: About me (each new line is a paragraph)
+        type: text
+      - name: aboutPhoto
+        label: About photo
+        type: image
+      - name: age
+        label: Age
+        type: string
+      - name: email
+        label: Contact email
+        type: string
+      - name: instagram
+        label: Instagram handle (no @)
+        type: string
+      - name: description
+        label: Search engine description
+        type: text
