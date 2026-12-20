@@ -1,0 +1,88 @@
+name: Instagram sync
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # check for new posts every 6 hours
+    - cron: "41 9 * * 0" # Sundays: also refresh the 60-day Instagram token
+  workflow_dispatch:
+    inputs:
+      refresh_token:
+        description: "Also refresh the Instagram token"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # commit new gallery entries
+  actions: write # start the deploy workflow
+
+concurrency:
+  group: ig-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The built-in token can't write secrets, so this uses SECRETS_PAT
+      # (fine-grained PAT, this repo only, "Secrets: read and write").
+      - name: Refresh Instagram token
+        if: github.event.schedule == '41 9 * * 0' || inputs.refresh_token
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+        run: |
+          if [ -z "$IG_TOKEN" ] || [ -z "$GH_TOKEN" ]; then
+            echo "::warning::IG_TOKEN or SECRETS_PAT is not set yet; skipping token refresh."
+            exit 0
+          fi
+          new=$(curl -fsS -G https://graph.instagram.com/refresh_access_token \
+            --data-urlencode grant_type=ig_refresh_token \
+            --data-urlencode "access_token=$IG_TOKEN" | jq -r '.access_token // empty')
+          if [ -z "$new" ]; then
+            echo "::error::Instagram token refresh failed. Reconnect Eden's account (see README) before the token expires."
+            exit 1
+          fi
+          echo "::add-mask::$new"
+          gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" --body "$new"
+          # This commit also counts as repo activity, so GitHub never pauses this schedule.
+          f=data/ig-sync.json
+          [ -f "$f" ] || echo '{"imported":[],"lastRefresh":null}' > "$f"
+          jq --arg t "$(date -u +%FT%TZ)" '.lastRefresh = $t' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+
+      - name: Copy new Instagram posts into the gallery
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: node scripts/ig-sync.mjs
+
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data src/gallery src/images/ig 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          gallery_changed=$(git diff --cached --name-only -- src/gallery | wc -l)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Add new Instagram posts to the gallery"
+          # Eden may have saved something in Pages CMS while this ran.
+          pushed=0
+          for i in 1 2 3; do
+            if git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then
+              pushed=1; break
+            fi
+            sleep $((i * 10))
+          done
+          [ "$pushed" = 1 ] || { echo "::error::Could not push the new gallery entries."; exit 1; }
+          # Pushes made with the built-in token don't trigger other workflows,
+          # but a manual dispatch does, so start the site deploy directly.
+          if [ "$gallery_changed" -gt 0 ]; then
+            gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"
+          fi
