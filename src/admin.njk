@@ -1,0 +1,26 @@
+---
+permalink: /admin/
+eleventyExcludeFromCollections: true
+---
+{%- set editor = "https://app.pagescms.org/github/Grimwizza/edensophia-site/main" -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="refresh" content="0; url={{ editor }}">
+    <title>Edit the site | Eden Sophia Studio</title>
+    <script>location.replace("{{ editor }}");</script>
+    <style>
+        body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #faf5ff; color: #27272a; text-align: center; }
+        a { display: inline-block; margin-top: 1rem; padding: 0.9rem 1.6rem; border-radius: 999px; background: #7c3aed; color: #fff; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main>
+        <p>Opening the site editor…</p>
+        <a href="{{ editor }}">Open the editor</a>
+    </main>
+</body>
+</html>
