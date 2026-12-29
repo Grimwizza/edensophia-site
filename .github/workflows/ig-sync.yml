@@ -1,0 +1,58 @@
+name: Instagram sync
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # check for new posts every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit new gallery entries
+  actions: write # start the deploy workflow
+
+concurrency:
+  group: ig-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copy new Instagram posts into the gallery
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          # First run only: how many existing posts to import (0 = start from new posts).
+          IG_FIRST_RUN_LIMIT: ${{ vars.IG_FIRST_RUN_LIMIT || '0' }}
+        run: node scripts/ig-sync.mjs
+
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data src/gallery src/images/ig 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          gallery_changed=$(git diff --cached --name-only -- src/gallery | wc -l)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Add new Instagram posts to the gallery"
+          # Eden may have saved something in Pages CMS while this ran.
+          pushed=0
+          for i in 1 2 3; do
+            if git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then
+              pushed=1; break
+            fi
+            sleep $((i * 10))
+          done
+          [ "$pushed" = 1 ] || { echo "::error::Could not push the new gallery entries."; exit 1; }
+          # Pushes made with the built-in token don't trigger other workflows,
+          # but a manual dispatch does, so start the site deploy directly.
+          if [ "$gallery_changed" -gt 0 ]; then
+            gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"
+          fi
