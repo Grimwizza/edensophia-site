@@ -1,10 +1,10 @@
 // Copies Eden's new Instagram posts into the Gallery as normal Pages CMS entries.
-// Run by .github/workflows/ig-sync.yml. Needs IG_TOKEN (Instagram API with Instagram Login,
-// long-lived user token, instagram_business_basic). Node 20+ stdlib only.
+// Run by .github/workflows/ig-sync.yml. Needs IG_TOKEN: a token from the Meta app's
+// "API setup with Unified login" (Instagram API with Unified Login, instagram_basic). Node 20+ stdlib only.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 
-const API = process.env.IG_API_BASE || "https://graph.instagram.com";
+const API = process.env.IG_API_BASE || "https://graph.facebook.com/v26.0";
 const LEDGER = "data/ig-sync.json";
 const GALLERY_DIR = "src/gallery";
 const IMAGE_DIR = "src/images/ig";
@@ -59,8 +59,12 @@ const firstRun = ledger.imported.length === 0;
 const seen = new Set(ledger.imported);
 
 const fields = "id,caption,media_type,media_url,thumbnail_url,timestamp,children{media_type,media_url,thumbnail_url}";
+const auth = `access_token=${encodeURIComponent(token)}`;
+// Unified Login: /me is the integration user, so look up the Instagram account assigned to it.
+const { data: accounts = [] } = await getJson(`${API}/me/assigned_instagram_accounts?fields=id,username&${auth}`);
+if (accounts.length === 0) throw new Error("No Instagram account is assigned to this token.");
 const { data: posts = [] } = await getJson(
-  `${API}/me/media?fields=${encodeURIComponent(fields)}&limit=25&access_token=${encodeURIComponent(token)}`
+  `${API}/${accounts[0].id}/media?fields=${encodeURIComponent(fields)}&limit=25&${auth}`
 );
 
 let fresh = posts.filter((p) => !seen.has(p.id)); // API returns newest first
