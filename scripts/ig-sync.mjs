@@ -54,7 +54,7 @@ const slugFrom = (title) =>
 
 const ledger = existsSync(LEDGER)
   ? JSON.parse(await readFile(LEDGER, "utf8"))
-  : { imported: [], lastRefresh: null };
+  : { imported: [] };
 const firstRun = ledger.imported.length === 0;
 const seen = new Set(ledger.imported);
 
@@ -100,5 +100,9 @@ for (const post of fresh.reverse()) {
 // Record every post we've looked at, so a piece Eden deletes in the CMS never comes back.
 for (const p of posts) seen.add(p.id);
 ledger.imported = [...seen];
+delete ledger.lastRefresh;
+// Changes once a month, so the workflow commits at least monthly. A public repo with no
+// activity for 60 days has its scheduled workflows paused by GitHub.
+ledger.checkedMonth = new Date().toISOString().slice(0, 7);
 await writeFile(LEDGER, `${JSON.stringify(ledger, null, 2)}\n`);
 console.log(`Added ${added} new gallery entr${added === 1 ? "y" : "ies"} from Instagram.`);

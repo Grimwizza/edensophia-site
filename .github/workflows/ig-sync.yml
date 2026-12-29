@@ -3,13 +3,7 @@ name: Instagram sync
 on:
   schedule:
     - cron: "17 */6 * * *" # check for new posts every 6 hours
-    - cron: "41 9 * * 0" # Sundays: also refresh the 60-day Instagram token
   workflow_dispatch:
-    inputs:
-      refresh_token:
-        description: "Also refresh the Instagram token"
-        type: boolean
-        default: false
 
 permissions:
   contents: write # commit new gallery entries
@@ -27,32 +21,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      # The built-in token can't write secrets, so this uses SECRETS_PAT
-      # (fine-grained PAT, this repo only, "Secrets: read and write").
-      - name: Refresh Instagram token
-        if: github.event.schedule == '41 9 * * 0' || inputs.refresh_token
-        env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
-        run: |
-          if [ -z "$IG_TOKEN" ] || [ -z "$GH_TOKEN" ]; then
-            echo "::warning::IG_TOKEN or SECRETS_PAT is not set yet; skipping token refresh."
-            exit 0
-          fi
-          new=$(curl -fsS -G https://graph.instagram.com/refresh_access_token \
-            --data-urlencode grant_type=ig_refresh_token \
-            --data-urlencode "access_token=$IG_TOKEN" | jq -r '.access_token // empty')
-          if [ -z "$new" ]; then
-            echo "::error::Instagram token refresh failed. Reconnect Eden's account (see README) before the token expires."
-            exit 1
-          fi
-          echo "::add-mask::$new"
-          gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" --body "$new"
-          # This commit also counts as repo activity, so GitHub never pauses this schedule.
-          f=data/ig-sync.json
-          [ -f "$f" ] || echo '{"imported":[],"lastRefresh":null}' > "$f"
-          jq --arg t "$(date -u +%FT%TZ)" '.lastRefresh = $t' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 
       - name: Copy new Instagram posts into the gallery
         env:

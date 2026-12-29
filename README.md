@@ -29,20 +29,22 @@ Note: the repo is public, so drafts are visible on GitHub even though they are n
 turns it on in Pages CMS for the ones she wants featured. Deleting an imported piece in the CMS is permanent:
 `data/ig-sync.json` remembers every post already seen. The first run only records her existing posts (they are already in the Gallery) and imports nothing; set the repo variable `IG_FIRST_RUN_LIMIT` to a number to import that many existing posts instead.
 
-Setup (needs Eden's account to be a Creator or Business account, and public):
+Setup (Meta now only offers "Unified Login" to new apps; Eden's account must be a public Creator or Business account):
 
-1. At https://developers.facebook.com, **Create App** > use case **Other** > type **Business**.
-2. In the app, **Instagram** > **Set up**, then **Instagram > API setup with Instagram business login**.
-   Add Eden's account (she logs in to Instagram) and click **Generate token** next to it. Copy the token
-   (valid 60 days; the workflow renews it every Sunday). No App Review is needed for your own account.
-3. GitHub > Settings > Developer settings > Fine-grained tokens: new token, this repo only,
-   **Secrets: Read and write**. No expiry, or put a reminder on the date you pick.
-4. Repo Settings > Secrets and variables > Actions: add `IG_TOKEN` (step 2) and `SECRETS_PAT` (step 3).
-5. Actions > Instagram sync > **Run workflow** to test.
+1. https://developers.facebook.com > **Create App** > use case **Manage messaging & content on Instagram**.
+   Then, under **Use cases > Customize > API setup with Unified login**, link a business portfolio
+   (ours: "EdenSophia Studio"; it only owns the app, not Eden's account).
+2. **App roles > Roles > Add People > Instagram Tester**: add Eden's account. She accepts on instagram.com (web):
+   Settings > Website permissions > Apps and websites > Tester invites.
+3. Back in **API setup with Unified login**: **Create new configuration** (system-user token, never expires),
+   then **2. Generate access tokens > Add account**, Eden logs in to Instagram, then **Generate token**.
+   The token is shown once; paste it straight into step 4.
+4. Repo **Settings > Secrets and variables > Actions > New repository secret**: `IG_TOKEN`.
+5. **Actions > Instagram sync > Run workflow** to test.
 
-If a run fails, GitHub emails you. A failed **Refresh Instagram token** step means the token must be
-regenerated (step 2) before it expires, about 60 days after the last successful refresh
-(`lastRefresh` in `data/ig-sync.json`).
+The token doesn't expire. If Eden removes the app under Instagram's Apps and websites, or the token is
+revoked, runs fail (GitHub emails you); repeat step 3. The workflow commits `data/ig-sync.json` at least
+monthly so GitHub never pauses the schedule for inactivity.
 
 ## Local development
 
