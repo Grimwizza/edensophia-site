@@ -27,7 +27,7 @@ Note: the repo is public, so drafts are visible on GitHub even though they are n
 `.github/workflows/ig-sync.yml` checks Eden's Instagram every 6 hours and copies new posts into the Gallery
 (`src/gallery/`, images in `src/images/ig/`). Imported pieces start with **Show on homepage** off; Eden
 turns it on in Pages CMS for the ones she wants featured. Deleting an imported piece in the CMS is permanent:
-`data/ig-sync.json` remembers every post already seen. The first run imports only her 12 latest posts.
+`data/ig-sync.json` remembers every post already seen. The first run only records her existing posts (they are already in the Gallery) and imports nothing; set the repo variable `IG_FIRST_RUN_LIMIT` to a number to import that many existing posts instead.
 
 Setup (needs Eden's account to be a Creator or Business account, and public):
 

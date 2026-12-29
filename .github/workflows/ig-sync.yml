@@ -58,7 +58,7 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           # First run only: how many existing posts to import (0 = start from new posts).
-          IG_FIRST_RUN_LIMIT: ${{ vars.IG_FIRST_RUN_LIMIT || '12' }}
+          IG_FIRST_RUN_LIMIT: ${{ vars.IG_FIRST_RUN_LIMIT || '0' }}
         run: node scripts/ig-sync.mjs
 
       - name: Commit and publish

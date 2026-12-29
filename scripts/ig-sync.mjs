@@ -9,7 +9,7 @@ const LEDGER = "data/ig-sync.json";
 const GALLERY_DIR = "src/gallery";
 const IMAGE_DIR = "src/images/ig";
 // First run only: how many of her latest posts to bring in. Older ones are skipped for good.
-const FIRST_RUN_LIMIT = Number(process.env.IG_FIRST_RUN_LIMIT || 12);
+const FIRST_RUN_LIMIT = Number(process.env.IG_FIRST_RUN_LIMIT ?? 0);
 
 const token = process.env.IG_TOKEN;
 if (!token) {
