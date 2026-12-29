@@ -79,8 +79,26 @@ if (mode === "prepare") {
   const { data: accounts = [] } = await call("/me/assigned_instagram_accounts", { fields: "id" });
   if (!accounts[0]) throw new Error("No Instagram account is assigned to this token.");
   const ig = accounts[0].id;
+  // If an earlier run posted but died before saving its record, the post is already on Instagram.
+  // Adopt a recent post with the same caption instead of posting again.
+  const { data: recent = [] } = await call(`/${ig}/media`, { fields: "id,caption,timestamp", limit: "25" });
+  const weekAgo = Date.now() - 7 * 864e5;
+  const alreadyPosted = (caption) =>
+    recent.find((m) => (m.caption || "").trim() === caption.trim() && Date.parse(m.timestamp) > weekAgo);
+  const record = async (p, mediaId) => {
+    ledger.published[p.key] = mediaId;
+    ledger.imported = [...new Set([...(ledger.imported || []), mediaId])];
+    // Save after every post, so a later failure can't cause a repost of this one.
+    await writeFile(LEDGER, `${JSON.stringify(ledger, null, 2)}\n`);
+  };
 
   for (const p of todo) {
+    const existing = alreadyPosted(p.caption);
+    if (existing) {
+      await record(p, existing.id);
+      console.log(`"${p.title}" is already on Instagram (${existing.id}); recorded it without posting again.`);
+      continue;
+    }
     const imageUrl = `${SITE}/ig/${p.key}.jpg`;
     // GitHub Pages can take a minute to serve a fresh deploy.
     for (let i = 0; i < 10 && !(await fetch(imageUrl, { method: "HEAD" })).ok; i++) await sleep(15000);
@@ -92,10 +110,7 @@ if (mode === "prepare") {
       await sleep(3000);
     }
     const { id: mediaId } = await call(`/${ig}/media_publish`, { creation_id: container }, "POST");
-    ledger.published[p.key] = mediaId;
-    ledger.imported = [...new Set([...(ledger.imported || []), mediaId])];
-    // Save after every post, so a later failure can't cause a repost of this one.
-    await writeFile(LEDGER, `${JSON.stringify(ledger, null, 2)}\n`);
+    await record(p, mediaId);
     console.log(`Posted "${p.title}" to Instagram (${mediaId}).`);
   }
 } else {
