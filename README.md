@@ -46,6 +46,16 @@ The token doesn't expire. If Eden removes the app under Instagram's Apps and web
 revoked, runs fail (GitHub emails you); repeat step 3. The workflow commits `data/ig-sync.json` at least
 monthly so GitHub never pauses the schedule for inactivity.
 
+### Also post to Instagram
+
+A gallery piece with **Also post to Instagram** switched on is posted to Eden's Instagram once, by the
+`instagram` job in `deploy.yml`, after the site has deployed (Instagram fetches the image from
+`edensophia.studio/ig/<piece>.jpg`, a JPEG padded with white to fit 4:5 to 1.91:1). The caption is the
+**Instagram caption** field, or the title if that's empty. Drafts never post. Posted pieces are recorded
+in `data/ig-sync.json` (`published`), so re-saving never posts again and the import skips them. Deleting
+a piece on the site does not delete the Instagram post. A failed post opens a GitHub issue and is retried
+on the next site update.
+
 ## Local development
 
 ```bash
@@ -61,4 +71,4 @@ npm run build  # outputs to _site/
 - `src/_data/site.json`: site info edited in the CMS
 - `src/gallery/`, `src/posts/`: content edited in the CMS
 - `src/images/`: uploads (`src/images/ig/`: Instagram imports)
-- `scripts/ig-sync.mjs`, `data/ig-sync.json`: Instagram import script and its record of posts seen
+- `scripts/ig-sync.mjs`, `scripts/ig-publish.mjs`, `data/ig-sync.json`: Instagram import, "Also post to Instagram", and their shared record

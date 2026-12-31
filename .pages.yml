@@ -43,6 +43,14 @@ content:
         label: Hide from site (draft)
         type: boolean
         default: false
+      - name: instagram
+        label: Also post to Instagram
+        description: Posts once, a few minutes after you save. Deleting the piece here won't remove it from Instagram.
+        type: boolean
+        default: false
+      - name: caption
+        label: Instagram caption (optional; uses the title if empty)
+        type: text
 
   - name: posts
     label: Blog & News

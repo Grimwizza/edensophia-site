@@ -25,6 +25,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: node scripts/ig-publish.mjs prepare # images for "Also post to Instagram"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
@@ -38,3 +39,60 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # "Also post to Instagram": runs once the new images are live on the site.
+  instagram:
+    needs: deploy
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ig-sync # never at the same time as the Instagram import
+      cancel-in-progress: false
+    permissions:
+      contents: write # record posted pieces
+      issues: write # report a failed post
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Use the latest record of posted pieces
+        run: |
+          git fetch -q origin main
+          git checkout origin/main -- data/ig-sync.json
+      - name: Post switched-on pieces to Instagram
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: node scripts/ig-publish.mjs publish 2>&1 | tee /tmp/ig-publish.log; exit ${PIPESTATUS[0]}
+      - name: Save the record
+        if: always()
+        run: |
+          cp data/ig-sync.json /tmp/ig-sync.json
+          git checkout -q -B main origin/main
+          cp /tmp/ig-sync.json data/ig-sync.json
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Record pieces posted to Instagram"
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          echo "::error::Posted to Instagram but could not save the record. Fix data/ig-sync.json before the next deploy, or it posts again."
+          exit 1
+      - name: Report a failed post
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # One open issue at a time; later failures add a comment to it.
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "Posting to Instagram failed in:title" --json number -q '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Failed again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Posting to Instagram failed" --body "$(printf '%s\n\n```\n%s\n```\nRun: %s' \
+            'A gallery piece with "Also post to Instagram" on was not posted. It will be retried on the next site update.' \
+            "$(tail -n 20 /tmp/ig-publish.log 2>/dev/null)" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")"
